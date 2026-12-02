@@ -1,0 +1,11 @@
+{
+  "name": "tasks-demo-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node main.ts",
+    "typecheck": "tsc --noEmit --strict --esModuleInterop --module nodenext --target es2024 main.ts"
+  },
+  "dependencies": {"express": "5.1.0"},
+  "devDependencies": {"@types/express": "5.0.3", "@types/node": "24.0.14", "typescript": "5.8.3"}
+}

@@ -1,0 +1,107 @@
+openapi: 3.0.3
+info:
+  title: Учебное API задач
+  version: 1.0.0
+servers:
+  - url: http://localhost:5088
+security:
+  - demoToken: []
+paths:
+  /tasks:
+    get:
+      operationId: listTasks
+      summary: Список задач
+      tags: [Задачи]
+      parameters:
+        - name: status
+          in: query
+          schema: {type: string, enum: [open, done]}
+          example: open
+      responses:
+        '200':
+          description: Отфильтрованный список
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/Task'}
+              examples:
+                open:
+                  value:
+                    - {id: 1, title: Изучить API, status: open}
+                    - {id: 3, title: Отправить запрос, status: open}
+                done:
+                  value:
+                    - {id: 2, title: Импортировать OpenAPI, status: done}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+    post:
+      operationId: createTask
+      summary: Создать задачу
+      tags: [Задачи]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title]
+              properties:
+                title: {type: string, minLength: 1, maxLength: 120}
+                status: {type: string, enum: [open, done], default: open}
+            example: {title: Проверить ответ}
+      responses:
+        '201':
+          description: Созданная задача
+          headers:
+            Location:
+              schema: {type: string}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Task'}
+              example: {id: 4, title: Проверить ответ, status: open}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+  /tasks/{id}:
+    get:
+      operationId: getTask
+      summary: Найти задачу
+      tags: [Задачи]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer, minimum: 1, maximum: 2147483647}
+          example: 1
+      responses:
+        '200':
+          description: Задача
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Task'}
+              example: {id: 1, title: Изучить API, status: open}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+components:
+  securitySchemes:
+    demoToken: {type: http, scheme: bearer}
+  schemas:
+    Task:
+      type: object
+      required: [id, title, status]
+      properties:
+        id: {type: integer, readOnly: true}
+        title: {type: string}
+        status: {type: string, enum: [open, done]}
+  responses:
+    Error:
+      description: Ошибка запроса
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [code, message]
+            properties:
+              code: {type: string}
+              message: {type: string}
